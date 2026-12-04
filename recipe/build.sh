@@ -31,24 +31,55 @@ MAJOR_VER=$(echo ${PKG_VERSION} | cut -d "." -f1)
 
 INSTALL_PREFIX=${PREFIX}/lib/clang/${MAJOR_VER}
 
-# keep the old lib/clang/<major>/lib/<os>/ layout for v23;
-# from v24 on, use upstream's default per-target runtime dirs
-if [[ ${MAJOR_VER} -lt 24 ]]; then
-    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF"
-fi
-
-# make sure we use our pre-built libcxx, see
-# https://github.com/llvm/llvm-project/blame/llvmorg-14.0.0/compiler-rt/CMakeLists.txt#L178-L181
-export CMAKE_CXX_FLAGS="$CMAKE_CXX_FLAGS -stdlib=libcxx"
-# the following option is confusingly named; it means not rebuild libcxx, see
-# https://github.com/llvm/llvm-project/blame/llvmorg-14.0.0/compiler-rt/CMakeLists.txt#L607-L608
-CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_USE_LIBCXX=OFF"
-
-# point compiler-rt to correct C++ stdlib
-if [[ "$target_platform" == osx-* ]]; then
-    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_HAS_LIBCXX=1"
+if [[ "$target_platform" == wasi-* ]]; then
+    # There's no activated cross-compiler for wasi; drive clang directly
+    # and build only the (baremetal) builtins.
+    WASI_TRIPLE=wasm32-unknown-wasip1
+    unset CFLAGS CXXFLAGS CPPFLAGS LDFLAGS
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_C_COMPILER=${BUILD_PREFIX}/bin/clang"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_CXX_COMPILER=${BUILD_PREFIX}/bin/clang++"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_ASM_COMPILER=${BUILD_PREFIX}/bin/clang"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_AR=${BUILD_PREFIX}/bin/llvm-ar"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_RANLIB=${BUILD_PREFIX}/bin/llvm-ranlib"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_NM=${BUILD_PREFIX}/bin/llvm-nm"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_C_COMPILER_TARGET=${WASI_TRIPLE}"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_CXX_COMPILER_TARGET=${WASI_TRIPLE}"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_ASM_COMPILER_TARGET=${WASI_TRIPLE}"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_SYSTEM_NAME=Generic -DCMAKE_SYSTEM_PROCESSOR=wasm32"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_C_COMPILER_WORKS=ON -DCMAKE_CXX_COMPILER_WORKS=ON"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
+    CMAKE_ARGS="$CMAKE_ARGS -DCMAKE_C_FLAGS=-fno-exceptions -DCMAKE_CXX_FLAGS=-fno-exceptions"
+    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_DEFAULT_TARGET_TRIPLE=${WASI_TRIPLE}"
+    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON"
+    # the default target triple is taken from CMAKE_C_COMPILER_TARGET
+    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON"
+    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_BAREMETAL_BUILD=ON"
+    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_HAS_FPIC_FLAG=OFF"
+    for comp in CRT CTX_PROFILE GWP_ASAN LIBFUZZER MEMPROF ORC PROFILE SANITIZERS XRAY; do
+        CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_BUILD_${comp}=OFF"
+    done
 else
-    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_HAS_LIBSTDCXX=1"
+    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=${HOST}"
+
+    # keep the old lib/clang/<major>/lib/<os>/ layout for v23;
+    # from v24 on, use upstream's default per-target runtime dirs
+    if [[ ${MAJOR_VER} -lt 24 ]]; then
+        CMAKE_ARGS="$CMAKE_ARGS -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF"
+    fi
+
+    # make sure we use our pre-built libcxx, see
+    # https://github.com/llvm/llvm-project/blame/llvmorg-14.0.0/compiler-rt/CMakeLists.txt#L178-L181
+    export CMAKE_CXX_FLAGS="$CMAKE_CXX_FLAGS -stdlib=libcxx"
+    # the following option is confusingly named; it means not rebuild libcxx, see
+    # https://github.com/llvm/llvm-project/blame/llvmorg-14.0.0/compiler-rt/CMakeLists.txt#L607-L608
+    CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_USE_LIBCXX=OFF"
+
+    # point compiler-rt to correct C++ stdlib
+    if [[ "$target_platform" == osx-* ]]; then
+        CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_HAS_LIBCXX=1"
+    else
+        CMAKE_ARGS="$CMAKE_ARGS -DCOMPILER_RT_HAS_LIBSTDCXX=1"
+    fi
 fi
 
 cmake \
@@ -63,7 +94,6 @@ cmake \
     -DCMAKE_RUNTIME_OUTPUT_DIRECTORY:PATH="${INSTALL_PREFIX}/lib" \
     -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY:PATH="${INSTALL_PREFIX}/lib" \
     -DCMAKE_MODULE_PATH:PATH="${PREFIX}/lib/cmake" \
-    -DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=$HOST \
     "${SRC_DIR}"/runtimes
 
 # Build step

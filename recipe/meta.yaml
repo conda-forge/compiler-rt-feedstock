@@ -141,43 +141,6 @@ outputs:
         - if not exist %LIBRARY_LIB%\clang\{{ major_ver }}\lib\windows\clang_rt.builtins-x86_64.lib exit 1   # [win and x64_64]
         - if not exist %LIBRARY_LIB%\clang\{{ major_ver }}\lib\windows\clang_rt.builtins-aarch64.lib exit 1  # [win and arm64]
 
-  - name: compiler-rt{{ major_ver }}_wasi
-    build:
-      noarch: generic
-      ignore_run_exports_from:
-        - {{ compiler('cxx') }}
-        - {{ stdlib('c') }}
-      detect_binary_files_with_prefix: false  # [win]
-    requirements:
-      build:
-        - {{ compiler('cxx') }}
-        - {{ stdlib('c') }}
-      host:
-      run:
-      run_constrained:
-        - clang {{ version }}
-    files:
-      include:
-        - lib/clang/{{ major_ver }}/lib/wasm32*   # [unix]
-        - lib\clang\{{ major_ver }}\lib\wasm32*   # [win]
-    test:
-      commands:
-        - test -f $PREFIX/lib/clang/{{ major_ver }}/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a                            # [unix]
-        - if not exist %PREFIX%\lib\clang\{{ major_ver }}\lib\wasm32-unknown-wasip1\libclang_rt.builtins.a exit 1               # [win]
-
-  - name: compiler-rt_wasi
-    build:
-      noarch: generic
-    requirements:
-      run:
-        - {{ pin_subpackage("compiler-rt" ~ major_ver ~ "_wasi", exact=True) }}
-      run_constrained:
-        - clang {{ version }}
-    test:
-      commands:
-        - test -f $PREFIX/lib/clang/{{ major_ver }}/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a                            # [unix]
-        - if not exist %PREFIX%\lib\clang\{{ major_ver }}\lib\wasm32-unknown-wasip1\libclang_rt.builtins.a exit 1               # [win]
-
 about:
   home: http://llvm.org/
   license: Apache-2.0 WITH LLVM-exception

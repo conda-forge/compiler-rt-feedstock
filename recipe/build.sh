@@ -90,3 +90,71 @@ if [[ "${target_platform}" == "linux-"* ]]; then
 elif [[ "${target_platform}" == "osx-"* ]]; then
   cp ${INSTALL_PREFIX}/lib/darwin/libclang_rt*.dylib ${PREFIX}/lib
 fi
+
+# wasi builtins (baremetal, per-target runtime dir), like Arch wasi-compiler-rt
+CLANG_BIN=$(which clang)
+CLANGXX_BIN=$(which clang++ || which clangxx || echo ${BUILD_PREFIX}/bin/clang++)
+LLVM_AR_BIN=$(which llvm-ar || ls ${BUILD_PREFIX}/bin/llvm-ar* | head -n1)
+LLVM_RANLIB_BIN=$(which llvm-ranlib || ls ${BUILD_PREFIX}/bin/llvm-ranlib* | head -n1)
+
+"${CLANG_BIN}" --version
+"${LLVM_AR_BIN}" --version
+
+cmake \
+    -S "${SRC_DIR}"/compiler-rt -B build-wasip1 -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=${PREFIX} \
+    -DCMAKE_PREFIX_PATH=${PREFIX} \
+    -DCMAKE_AR=${LLVM_AR_BIN} \
+    -DCMAKE_RANLIB=${LLVM_RANLIB_BIN} \
+    -DCMAKE_ASM_COMPILER=${CLANG_BIN} \
+    -DCMAKE_C_COMPILER=${CLANG_BIN} \
+    -DCMAKE_CXX_COMPILER=${CLANGXX_BIN} \
+    -DCMAKE_C_COMPILER_WORKS=ON \
+    -DCMAKE_CXX_COMPILER_WORKS=ON \
+    -DCMAKE_C_LINKER_DEPFILE_SUPPORTED=OFF \
+    -DCMAKE_CXX_LINKER_DEPFILE_SUPPORTED=OFF \
+    -DCMAKE_SYSTEM_NAME=WASI \
+    -DCMAKE_SYSTEM_PROCESSOR=wasm32 \
+    -DCMAKE_SYSTEM_VERSION=1 \
+    -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+    -DCMAKE_C_FLAGS=-fno-exceptions \
+    -DCMAKE_CXX_FLAGS=-fno-exceptions \
+    -DCOMPILER_RT_BAREMETAL_BUILD=ON \
+    -DCOMPILER_RT_STANDALONE_BUILD=ON \
+    -DLLVM_DIR=${PREFIX}/lib/cmake/llvm \
+    -DLLVM_CONFIG_PATH=${PREFIX}/bin/llvm-config \
+    -DCMAKE_MODULE_PATH=${PREFIX}/lib/cmake \
+    -DCOMPILER_RT_BUILD_CTX_PROFILE=OFF \
+    -DCOMPILER_RT_BUILD_GWP_ASAN=OFF \
+    -DCOMPILER_RT_BUILD_LIBFUZZER=OFF \
+    -DCOMPILER_RT_BUILD_MEMPROF=OFF \
+    -DCOMPILER_RT_BUILD_ORC=OFF \
+    -DCOMPILER_RT_BUILD_PROFILE=OFF \
+    -DCOMPILER_RT_BUILD_SANITIZERS=OFF \
+    -DCOMPILER_RT_BUILD_XRAY=OFF \
+    -DCOMPILER_RT_DEFAULT_TARGET_ONLY=ON \
+    -DCOMPILER_RT_HAS_FPIC_FLAG=OFF \
+    -DCOMPILER_RT_INCLUDE_TESTS=OFF \
+    -DCOMPILER_RT_INSTALL_PATH=${INSTALL_PREFIX} \
+    -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=ON \
+    -DCMAKE_C_COMPILER_TARGET=wasm32-wasip1 \
+    -DCMAKE_CXX_COMPILER_TARGET=wasm32-wasip1 \
+    -DCMAKE_ASM_COMPILER_TARGET=wasm32-wasip1
+
+cmake --build build-wasip1
+cmake --install build-wasip1
+
+# compat symlinks like Arch (wasi, wasip2, without unknown-)
+pushd ${INSTALL_PREFIX}/lib
+for d in wasm32-unknown-wasip1 wasm32-wasip1; do
+  if [[ -d ${d} ]]; then
+    ln -sfn ${d} wasm32-unknown-wasi || true
+    ln -sfn ${d} wasm32-wasi || true
+    ln -sfn ${d} wasm32-unknown-wasip2 || true
+    ln -sfn ${d} wasm32-wasip2 || true
+    break
+  fi
+done
+popd
+ls -R ${INSTALL_PREFIX}/lib | head -n 100

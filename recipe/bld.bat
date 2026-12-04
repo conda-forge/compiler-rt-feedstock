@@ -28,15 +28,19 @@ for /f "tokens=1 delims=." %%i in ("%PKG_VERSION%") do (
 
 set "INSTALL_PREFIX=%LIBRARY_PREFIX%\lib\clang\%MAJOR_VER%"
 
+:: keep the old lib\clang\<major>\lib\windows layout for v23;
+:: from v24 on, use upstream's default per-target runtime dirs
+if %MAJOR_VER% LSS 24 set "CMAKE_ARGS=!CMAKE_ARGS! -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF"
+
 cmake -G Ninja !CMAKE_ARGS! ^
     -DCMAKE_BUILD_TYPE="Release" ^
     -DCMAKE_PREFIX_PATH:PATH="%LIBRARY_PREFIX%" ^
     -DCMAKE_INSTALL_PREFIX:PATH="%INSTALL_PREFIX%" ^
     -DCMAKE_MODULE_PATH:PATH="%LIBRARY_LIB%\cmake" ^
-    -DLLVM_CONFIG_PATH:PATH="%LIBRARY_BIN%\llvm-config.exe" ^
-    -DLLVM_EXTERNAL_LIT="%LIBRARY_BIN%\lit" ^
-    -DCOMPILER_RT_STANDALONE_BUILD=1 ^
-    "%SRC_DIR%"\compiler-rt
+    -DCMAKE_DISABLE_FIND_PACKAGE_hsa-runtime64=ON ^
+    -DLLVM_ENABLE_RUNTIMES=compiler-rt ^
+    -DCOMPILER_RT_INCLUDE_TESTS=OFF ^
+    "%SRC_DIR%"\runtimes
 if %ERRORLEVEL% neq 0 exit 1
 
 :: Build step

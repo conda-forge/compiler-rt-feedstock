@@ -14,13 +14,6 @@ if [[ "$target_platform" == osx-* ]]; then
     rm ${PREFIX}/lib/libc++.dylib
 fi
 
-if [[ "$CONDA_BUILD_CROSS_COMPILATION" == "1" ]]; then
-    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_BINARY_DIR=${PREFIX} -DLLVM_TOOLS_BINARY_DIR=${PREFIX}/bin -DLLVM_LIBRARY_DIR=${PREFIX}/lib"
-    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_INCLUDE_DIR=${PREFIX}/include -DLLVM_CONFIG_PATH=${BUILD_PREFIX}/bin/llvm-config"
-    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_XRAY_LDFLAGS=-L${PREFIX}/lib -DLLVM_TESTINGSUPPORT_LDFLAGS=-L${PREFIX}/lib"
-    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_CMAKE_PATH=${PREFIX}/lib/cmake/llvm -DLLVM_TABLEGEN_EXE=${BUILD_PREFIX}/bin/llvm-tblgen"
-fi
-
 if [[ "$target_platform" == linux* ]]; then
     export CFLAGS="$CFLAGS -D__STDC_FORMAT_MACROS=1"
     export CPPFLAGS="$CPPFLAGS -D__STDC_FORMAT_MACROS=1"
@@ -55,9 +48,10 @@ fi
 cmake \
     -G "Ninja" \
     -DCMAKE_BUILD_TYPE="Release" \
-    -DLLVM_CONFIG_PATH="$PREFIX/bin/llvm-config" \
-    -DLLVM_EXTERNAL_LIT="$PREFIX/bin/lit" \
-    -DCOMPILER_RT_STANDALONE_BUILD=1 \
+    -DCMAKE_DISABLE_FIND_PACKAGE_hsa-runtime64=ON \
+    -DLLVM_ENABLE_RUNTIMES=compiler-rt \
+    -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF \
+    -DCOMPILER_RT_INCLUDE_TESTS=OFF \
     ${CMAKE_ARGS} \
     -DCMAKE_PREFIX_PATH:PATH="${PREFIX}" \
     -DCMAKE_INSTALL_PREFIX:PATH="${INSTALL_PREFIX}" \
@@ -65,7 +59,7 @@ cmake \
     -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY:PATH="${INSTALL_PREFIX}/lib" \
     -DCMAKE_MODULE_PATH:PATH="${PREFIX}/lib/cmake" \
     -DCOMPILER_RT_DEFAULT_TARGET_TRIPLE=$HOST \
-    "${SRC_DIR}"/compiler-rt
+    "${SRC_DIR}"/runtimes
 
 # Build step
 cmake --build .

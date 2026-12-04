@@ -74,9 +74,7 @@ Current release info
 | [![Conda Recipe](https://img.shields.io/badge/recipe-compiler--rt-green.svg)](https://anaconda.org/conda-forge/compiler-rt) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/compiler-rt.svg)](https://anaconda.org/conda-forge/compiler-rt) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/compiler-rt.svg)](https://anaconda.org/conda-forge/compiler-rt) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/compiler-rt.svg)](https://anaconda.org/conda-forge/compiler-rt) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-compiler--rt23-green.svg)](https://anaconda.org/conda-forge/compiler-rt23) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/compiler-rt23.svg)](https://anaconda.org/conda-forge/compiler-rt23) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/compiler-rt23.svg)](https://anaconda.org/conda-forge/compiler-rt23) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/compiler-rt23.svg)](https://anaconda.org/conda-forge/compiler-rt23) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-compiler--rt23__linux--64-green.svg)](https://anaconda.org/conda-forge/compiler-rt23_linux-64) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/compiler-rt23_linux-64.svg)](https://anaconda.org/conda-forge/compiler-rt23_linux-64) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/compiler-rt23_linux-64.svg)](https://anaconda.org/conda-forge/compiler-rt23_linux-64) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/compiler-rt23_linux-64.svg)](https://anaconda.org/conda-forge/compiler-rt23_linux-64) |
-| [![Conda Recipe](https://img.shields.io/badge/recipe-compiler--rt23__wasi-green.svg)](https://anaconda.org/conda-forge/compiler-rt23_wasi) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/compiler-rt23_wasi.svg)](https://anaconda.org/conda-forge/compiler-rt23_wasi) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/compiler-rt23_wasi.svg)](https://anaconda.org/conda-forge/compiler-rt23_wasi) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/compiler-rt23_wasi.svg)](https://anaconda.org/conda-forge/compiler-rt23_wasi) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-compiler--rt__linux--64-green.svg)](https://anaconda.org/conda-forge/compiler-rt_linux-64) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/compiler-rt_linux-64.svg)](https://anaconda.org/conda-forge/compiler-rt_linux-64) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/compiler-rt_linux-64.svg)](https://anaconda.org/conda-forge/compiler-rt_linux-64) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/compiler-rt_linux-64.svg)](https://anaconda.org/conda-forge/compiler-rt_linux-64) |
-| [![Conda Recipe](https://img.shields.io/badge/recipe-compiler--rt__wasi-green.svg)](https://anaconda.org/conda-forge/compiler-rt_wasi) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/compiler-rt_wasi.svg)](https://anaconda.org/conda-forge/compiler-rt_wasi) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/compiler-rt_wasi.svg)](https://anaconda.org/conda-forge/compiler-rt_wasi) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/compiler-rt_wasi.svg)](https://anaconda.org/conda-forge/compiler-rt_wasi) |
 | [![Conda Recipe](https://img.shields.io/badge/recipe-libcompiler--rt-green.svg)](https://anaconda.org/conda-forge/libcompiler-rt) | [![Conda Downloads](https://img.shields.io/conda/dn/conda-forge/libcompiler-rt.svg)](https://anaconda.org/conda-forge/libcompiler-rt) | [![Conda Version](https://img.shields.io/conda/vn/conda-forge/libcompiler-rt.svg)](https://anaconda.org/conda-forge/libcompiler-rt) | [![Conda Platforms](https://img.shields.io/conda/pn/conda-forge/libcompiler-rt.svg)](https://anaconda.org/conda-forge/libcompiler-rt) |
 
 Installing compiler-rt
@@ -96,7 +94,7 @@ How to use
 <summary>With conda</summary>
 
 ```
-conda install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt23_wasi compiler-rt_linux-64 compiler-rt_wasi libcompiler-rt
+conda install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt_linux-64 libcompiler-rt
 ```
 
 </details>
@@ -105,7 +103,7 @@ conda install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt23_was
 <summary>With mamba</summary>
 
 ```
-mamba install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt23_wasi compiler-rt_linux-64 compiler-rt_wasi libcompiler-rt
+mamba install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt_linux-64 libcompiler-rt
 ```
 
 </details>
@@ -115,9 +113,9 @@ mamba install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt23_was
 
 ```
 # for adding to your local project
-pixi add compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt23_wasi compiler-rt_linux-64 compiler-rt_wasi libcompiler-rt
+pixi add compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt_linux-64 libcompiler-rt
 # for installing globally
-pixi global install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt23_wasi compiler-rt_linux-64 compiler-rt_wasi libcompiler-rt
+pixi global install compiler-rt compiler-rt23 compiler-rt23_linux-64 compiler-rt_linux-64 libcompiler-rt
 ```
 
 </details>

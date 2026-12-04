@@ -18,14 +18,16 @@ build:
 requirements:
   build:
     - cmake >=3.4.3
-    - {{ compiler('cxx') }}
-    - {{ stdlib('c') }}
+    - {{ compiler('cxx') }}     # [not wasi]
+    - {{ stdlib('c') }}         # [not wasi]
     - python *
     - ninja
-    - clang {{ version }}
-    - clangxx {{ version }}
-    - lld {{ version }}
-    - llvm-tools {{ version }}
+    - clang                     # [win]
+    # for wasi, there is no activated cross-compiler; use clang directly
+    - clang {{ version }}       # [wasi]
+    - clangxx {{ version }}     # [wasi]
+    - lld {{ version }}         # [wasi]
+    - llvm-tools {{ version }}  # [wasi]
   host:
     - libcxx   # [osx]
 
@@ -34,13 +36,13 @@ outputs:
     build:
       # clang_rt.asan_dynamic-x86_64.dll is the only DLL for x64;
       # as of LLVM v22, asan isn't being built for win-arm64
-      skip: true  # [win and arm64]
+      skip: true  # [(win and arm64) or wasi]
       run_exports:
         - {{ pin_subpackage("libcompiler-rt", max_pin=None) }}
     requirements:
       build:
-        - {{ compiler('cxx') }}
-        - {{ stdlib('c') }}
+        - {{ compiler('cxx') }}     # [not wasi]
+        - {{ stdlib('c') }}         # [not wasi]
       host:
       run:
       run_constrained:
@@ -61,41 +63,42 @@ outputs:
     build:
       noarch: generic
       ignore_run_exports_from:
-        - {{ compiler('cxx') }}
-        - {{ stdlib('c') }}
+        - {{ compiler('cxx') }}     # [not wasi]
+        - {{ stdlib('c') }}         # [not wasi]
       detect_binary_files_with_prefix: false  # [win]
+      # conda-build's overlinking check doesn't know the wasi subdir
+      overlinking_ignore_patterns:  # [wasi]
+        - "*"                       # [wasi]
     requirements:
       build:
-        - {{ compiler('cxx') }}
-        - {{ stdlib('c') }}
+        - {{ compiler('cxx') }}     # [not wasi]
+        - {{ stdlib('c') }}         # [not wasi]
       host:
       run:
       run_constrained:
         # This is when compiler-rt and compiler-rt_{{ target_platform }} split
         - compiler-rt >=9.0.1
     files:
-      include:
-        - lib/clang/{{ major_ver }}/lib   # [unix]
-        # avoid "Library\" for noarch output
-        - lib\clang\{{ major_ver }}\lib   # [win]
-      exclude:
-        - lib/clang/{{ major_ver }}/lib/wasm32*   # [unix]
-        - lib\clang\{{ major_ver }}\lib\wasm32*   # [win]
+      - lib/clang/{{ major_ver }}/lib   # [unix or wasi]
+      # avoid "Library\" for noarch output
+      - lib\clang\{{ major_ver }}\lib   # [win]
     test:
       commands:
         - test -f $PREFIX/lib/clang/{{ major_ver }}/lib/darwin/libclang_rt.osx.a                            # [osx]
+        - test -f $PREFIX/lib/clang/{{ major_ver }}/lib/wasm32-unknown-wasip1/libclang_rt.builtins.a        # [wasi]
         - if not exist %PREFIX%\lib\clang\{{ major_ver }}\lib\windows\clang_rt.builtins-x86_64.lib exit 1   # [win and x64_64]
         - if not exist %PREFIX%\lib\clang\{{ major_ver }}\lib\windows\clang_rt.builtins-aarch64.lib exit 1  # [win and arm64]
 
   - name: compiler-rt{{ major_ver }}
     requirements:
       build:
-        - {{ compiler('cxx') }}
-        - {{ stdlib('c') }}
+        - {{ compiler('cxx') }}     # [not wasi]
+        - {{ stdlib('c') }}         # [not wasi]
       host:
       run:
         - compiler-rt{{ major_ver }}_{{ target_platform }} {{ version }}
-    files:
+    # the wasi build only has builtins, no headers
+    files:  # [not wasi]
       - lib/clang/{{ major_ver }}/share             # [unix]
       - lib/clang/{{ major_ver }}/include           # [unix]
       # standard windows layout for arch-specific output
@@ -132,7 +135,7 @@ outputs:
     requirements:
       run:
         - {{ pin_subpackage("compiler-rt" ~ major_ver, exact=True) }}
-        - {{ pin_subpackage("libcompiler-rt", exact=True) }}            # [not (win and arm64)]
+        - {{ pin_subpackage("libcompiler-rt", exact=True) }}            # [not ((win and arm64) or wasi)]
       run_constrained:
         - clang {{ version }}
     test:

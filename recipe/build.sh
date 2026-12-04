@@ -31,6 +31,12 @@ MAJOR_VER=$(echo ${PKG_VERSION} | cut -d "." -f1)
 
 INSTALL_PREFIX=${PREFIX}/lib/clang/${MAJOR_VER}
 
+# keep the old lib/clang/<major>/lib/<os>/ layout for v23;
+# from v24 on, use upstream's default per-target runtime dirs
+if [[ ${MAJOR_VER} -lt 24 ]]; then
+    CMAKE_ARGS="$CMAKE_ARGS -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF"
+fi
+
 # make sure we use our pre-built libcxx, see
 # https://github.com/llvm/llvm-project/blame/llvmorg-14.0.0/compiler-rt/CMakeLists.txt#L178-L181
 export CMAKE_CXX_FLAGS="$CMAKE_CXX_FLAGS -stdlib=libcxx"
@@ -50,7 +56,6 @@ cmake \
     -DCMAKE_BUILD_TYPE="Release" \
     -DCMAKE_DISABLE_FIND_PACKAGE_hsa-runtime64=ON \
     -DLLVM_ENABLE_RUNTIMES=compiler-rt \
-    -DLLVM_ENABLE_PER_TARGET_RUNTIME_DIR=OFF \
     -DCOMPILER_RT_INCLUDE_TESTS=OFF \
     ${CMAKE_ARGS} \
     -DCMAKE_PREFIX_PATH:PATH="${PREFIX}" \

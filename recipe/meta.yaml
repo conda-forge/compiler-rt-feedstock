@@ -23,13 +23,9 @@ requirements:
     - {{ stdlib('c') }}
     - python *
     - ninja
-    - llvmdev {{ version }}     # [build_platform != target_platform]
     - clang                     # [win]
   host:
-    - llvmdev {{ version }}
     - libcxx   # [osx]
-    - zlib
-    - libxml2-devel
 
 outputs:
   - name: libcompiler-rt

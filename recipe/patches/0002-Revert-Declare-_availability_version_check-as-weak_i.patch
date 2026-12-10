@@ -1,4 +1,4 @@
-From 45026f5b6e12246884b61fbd69ce6ef367b82afe Mon Sep 17 00:00:00 2001
+From 8e0c12b7089d2c359fa5325fafa91130ea8688e9 Mon Sep 17 00:00:00 2001
 From: "H. Vetinari" <h.vetinari@gmx.com>
 Date: Mon, 2 Sep 2024 14:30:13 +1100
 Subject: [PATCH 2/2] Revert "Declare _availability_version_check as

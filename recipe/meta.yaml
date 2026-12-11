@@ -7,8 +7,8 @@ package:
 
 source:
   # url: https://github.com/llvm/llvm-project/archive/refs/tags/llvmorg-{{ version.replace(".rc", "-rc") }}.tar.gz
-  url: https://github.com/llvm/llvm-project/archive/59798fc8ac13ad8dbdfbc3d329d545d5563d46eb.tar.gz
-  sha256: 49da5bc98aebc0376e9ceba6a878bf79ff9acb98e68bae7e9755b7a15f992bbb
+  url: https://github.com/llvm/llvm-project/archive/1d2d8e45db6642e2ac49038e9baaee03271e279c.tar.gz
+  sha256: 597498fb02f701e48ff9b089e2c8d7bc253b03d5125a4671905a2fd4dda54c6b
   patches:
     - patches/0001-no-code-sign.patch
     - patches/0002-Revert-Declare-_availability_version_check-as-weak_i.patch
@@ -23,13 +23,9 @@ requirements:
     - {{ stdlib('c') }}
     - python *
     - ninja
-    - llvmdev {{ version }}     # [build_platform != target_platform]
     - clang                     # [win]
   host:
-    - llvmdev {{ version }}
     - libcxx   # [osx]
-    - zlib
-    - libxml2-devel
 
 outputs:
   - name: libcompiler-rt

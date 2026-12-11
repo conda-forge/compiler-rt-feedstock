@@ -1,4 +1,4 @@
-{% set version = "24.0.0.dev2" %}
+{% set version = "24.0.0.dev3" %}
 {% set major_ver = version.split('.')[0] %}
 
 package:
